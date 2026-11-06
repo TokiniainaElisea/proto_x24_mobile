@@ -6,12 +6,20 @@
                 Proto <span class="text-primary">x-24 mobile</span>
             </div>
         </span>
-        <button class="btn btn-dark d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar"
-            aria-controls="mobileSidebar">
+        <div class="d-flex justify-content-around ">
 
-            <i class="bi bi-list fs-4"></i>
+            @if (request()->routeIs('*new_devis') || request()->routeIs('*new_vente'))
+                <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#CartModal">
+                    <i class="bi bi-cart"> </i>
+                </button>
+            @endif
+            <button class="btn btn-dark d-lg-none" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
 
-        </button>
+                <i class="bi bi-list fs-4"></i>
+
+            </button>
+        </div>
     </div>
 </nav>
 
@@ -92,6 +100,18 @@
 
                     <i class="bi bi-box-seam me-2"></i>
                     Produits
+
+                </a>
+
+            </li>
+
+            <li class="nav-item">
+
+                <a href="{{ route('devis') }}"
+                    class="nav-link text-white rounded-3 {{ request()->routeIs('devis*') ? 'active bg-primary' : '' }}">
+
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    Devis
 
                 </a>
 

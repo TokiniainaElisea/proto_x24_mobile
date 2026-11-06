@@ -124,6 +124,19 @@
 
             </li>
 
+            <li class="nav-item">
+
+                <a href="{{ route('produits') }}"
+                    class="nav-link text-white rounded-3
+                    {{ request()->routeIs('produits*') ? 'active bg-primary' : '' }}">
+
+                    <i class="bi bi-box-seam me-2"></i>
+                    Devis
+
+                </a>
+
+            </li>
+
 
             {{-- ================= FINANCE ================= --}}
             <li class="nav-item mt-3">
