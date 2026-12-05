@@ -141,6 +141,17 @@
 
             </li>
 
+            <li class="nav-item">
+
+                <a href="{{ route('expenses') }}"
+                    class="nav-link text-white rounded-3 {{ request()->routeIs('expenses*') ? 'active bg-primary' : '' }} ">
+                    <i class="bi bi-receipt me-2"></i>
+                    Dépenses
+
+                </a>
+
+            </li>
+
 
             {{-- ================= RELATIONS ================= --}}
             <li class="nav-item mt-3">

@@ -209,7 +209,7 @@ new class extends Component {
             <div class="row g-4">
 
                 {{-- Produits --}}
-                <div class="col-lg-6">
+                <div class="col">
 
                     <div class="card border h-100">
 
@@ -236,36 +236,31 @@ new class extends Component {
 
 
                 {{-- Panier --}}
-                <div class="col-lg-6">
+                <div class="modal fade" tabindex="-1" aria-hidden="true" id="CartModal">
+                    <div class="modal-dialog modal-dialog-scrollable">
+                        <div class="modal-content border-0 shadow">
+                            <div class="modal-header bg-dark text-white">
+                                <div class="d-flex align-items-center">
 
-                    <div class="card border h-100">
+                                    <h6 class="mb-0 fw-bold">
 
-                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                        <i class="bi bi-cart3 me-2 text-success"></i>
+                                        Panier
 
-                            <h6 class="mb-0 fw-bold">
+                                    </h6>
 
-                                <i class="bi bi-cart3 me-2 text-success"></i>
-                                Panier
+                                </div>
 
-                            </h6>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                    aria-label="Close">
+                                </button>
+                            </div>
 
-                            <span class="badge bg-success">
-
-                                <i class="bi bi-cart-check-fill me-1"></i>
-                                Vente en cours
-
-                            </span>
-
+                            <div class="modal-body">
+                                <livewire:cart-list :selectedClient="$selectedClient" />
+                            </div>
                         </div>
-
-                        <div class="card-body">
-
-                            <livewire:cart-list :selectedClient="$selectedClient" />
-
-                        </div>
-
                     </div>
-
                 </div>
             </div>
         </div>
