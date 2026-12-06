@@ -4,12 +4,15 @@ namespace App\Models;
 
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\Syncable;
 
 class Category extends Model
 {
     //
     protected $fillable = [
-        'name_category'
+        'name_category',
+        'sync_id',
+        'synced_at'
     ];
 
     public function product(){

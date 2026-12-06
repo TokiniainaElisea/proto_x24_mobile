@@ -2,7 +2,6 @@
 
 use App\Models\SaleDetail;
 use App\Models\Sales;
-use App\Models\Product;
 use App\Models\Numbering;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
@@ -25,10 +24,6 @@ new class extends Component {
 
     //remise
     public $discount = 0;
-
-    //error stock
-    public $error_stock = null;
-
 
     #[Computed]
     public function isValidOrder()
@@ -54,7 +49,7 @@ new class extends Component {
                 return false;
             }
 
-             if($product['quantity'] > $product['in_stock']){
+            if ($product['quantity'] > $product['in_stock']) {
                 return false;
             }
         }
@@ -69,11 +64,12 @@ new class extends Component {
         $total = collect($this->selectedProducts)->sum(function ($product) {
             $price = (float) ($product['price'] ?? 0);
             $quantity = max(0, (int) ($product['quantity'] ?? 0));
+            $line_discount = (float) ($product['line_discount'] ?? 0);
 
-            return $price * $quantity;
+            return ( $price * $quantity) - $line_discount;
         });
 
-        return $total - ($total * (float) $this->discount) / 100;
+        return $total;
     }
 
     //note
@@ -89,8 +85,9 @@ new class extends Component {
             }
         }
 
-        $product['in_stock'] = $stock;
         $product['quantity'] = 1;
+        $product['line_discount'] = 0;
+        $product['in_stock'] = $stock;
         $this->selectedProducts[] = $product;
         //dd($this->selectedProducts);
     }
@@ -117,13 +114,11 @@ new class extends Component {
     // validate order
     public function validateOrder()
     {
-        
         DB::transaction(function () {
             // Création de la vente
             $order = Sales::create([
                 'client_id' => $this->selectedClient['id'],
                 'status' => 'En cours',
-                'discount' => $this->discount,
                 'total_price' => $this->totalPrice,
                 'note' => $this->note,
                 'payment_method' => $this->payment_method ?? 'Cash',
@@ -154,8 +149,7 @@ new class extends Component {
                 $totalStock = $mouvements->sum('in_stock');
 
                 if ($totalStock < $quantityToRemove) {
-                    $error_stock = 'Stock insuffisant pour le produit : ' . $value['name_product'];
-                    break;
+                    throw new \Exception('Stock insuffisant pour le produit : ' . $value['name_product']);
                 }
 
                 /*
@@ -191,8 +185,9 @@ new class extends Component {
                     'product_id' => $value['id'],
                     'quantity' => $value['quantity'],
                     'unit_price' => $value['price'],
-                    'total_line' => $value['quantity'] * $value['price'],
+                    'total_line' => ($value['quantity'] * $value['price']) - $value['line_discount'],
                     'cost_price' => $cost_price * $value['quantity'],
+                    'line_discount' => $value['line_discount']
                 ]);
             }
         });
@@ -210,39 +205,38 @@ new class extends Component {
             <div class="card-body">
 
                 <div class="row align-items-center g-3">
-
                     {{-- Produit --}}
                     <div class="col">
 
                         <div class="d-flex align-items-center">
 
-                            <div class="rounded bg-light d-flex align-items-center justify-content-center me-3"
-                                style="width: 45px; height: 45px;">
+                            <div class="rounded bg-light d-flex align-items-center justify-content-center me-3 flex-shrink-0"
+                                style="width: 50px; height: 50px;">
 
-                                <i class="bi bi-box-seam-fill text-primary fs-5"></i>
+                                <img class="img-fluid"
+                                            src="{{ $product['image_path'] ? asset($product['image_path']) : asset('uploads/product/sans.png') }}"
+                                            alt="">
 
                             </div>
 
-                            <div>
+                            <div class="min-w-0">
 
-                                <h6 class="fw-bold mb-1">
-
+                                <h6 class="fw-bold mb-1 text-truncate">
                                     {{ $product['name_product'] }}
-
                                 </h6>
 
-                                <small class="text-muted d-block">
+                                <small class="text-muted d-block mb-1">
 
-                                    <i class="bi bi-boxes me-1"></i>
+                                    <i class="bi bi-box-seam me-1"></i>
 
-                                    En stock :
+                                    Stock :
                                     {{ $product['in_stock'] }}
 
                                 </small>
 
                                 <span class="text-success fw-semibold">
 
-                                    {{ number_format($product['price'] * (int)$product['quantity'], 0, ',', ' ') }}
+                                    {{ number_format(($product['price'] * (int) $product['quantity']) - (float) $product['line_discount'], 0, ',', ' ') }}
                                     Ar
 
                                 </span>
@@ -254,40 +248,64 @@ new class extends Component {
                     </div>
 
 
-                    {{-- Quantité --}}
-                    <div class="col-md-4">
+                    {{-- Quantité + Remise --}}
+                    <div class="col-md-5">
 
-                        <label class="form-label small text-muted mb-1">
-                            Quantité
-                        </label>
+                        <div class="row g-2">
 
-                        <div class="input-group">
+                            {{-- Quantité --}}
+                            <div class="col-6">
 
-                            <input type="number" min="1"
-                                class="form-control text-center @error('selectedProducts.' . $key . '.quantity') is-invalid @enderror"
-                                wire:model.live.blur.number="selectedProducts[{{ $key }}]['quantity']">
+                                <label class="form-label small text-muted mb-1">
+                                    <i class="bi bi-boxes me-1"></i>
+                                    Quantité
+                                </label>
 
-                            <button type="button" class="btn btn-outline-danger"
-                                wire:click="deleteProduct({{ $product['id'] }})" title="Supprimer du panier">
+                                <input type="number" min="1"
+                                    class="form-control text-center form-control-sm @error('selectedProducts.' . $key . '.quantity') is-invalid @enderror"
+                                    wire:model.live.blur="selectedProducts[{{ $key }}]['quantity']">
 
-                                <i class="bi bi-trash3-fill"></i>
+                                @if ($product['in_stock'] < $selectedProducts[$key]['quantity'])
+                                    <small class="text-danger">
+                                        Quantité invalide
+                                    </small>
+                                @endif
 
-                            </button>
+                            </div>
+
+
+                            {{-- Remise --}}
+                            <div class="col-6">
+
+                                <label class="form-label small text-muted mb-1">
+                                    Remise ( en Ariary )
+                                </label>
+
+                                <input type="number" min="0" class="form-control text-center form-control-sm"
+                                    wire:model.live.blur="selectedProducts[{{ $key }}]['line_discount']"
+                                    placeholder="0">
+
+                            </div>
 
                         </div>
 
-                        @if($product['in_stock'] < $selectedProducts[$key]['quantity'])
-                            <small class="text-danger">
-                                Quantité invalide
-                            </small>
-                        @endif
+
+                        {{-- Supprimer --}}
+                        <div class="d-flex justify-content-end mt-2">
+
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                wire:click="deleteProduct({{ $product['id'] }})" title="Supprimer du panier">
+                                <i class="bi bi-trash3-fill me-1"></i>
+                                Retirer
+                            </button>
+
+                        </div>
 
                     </div>
 
                 </div>
 
             </div>
-
         </div>
 
     @empty
@@ -332,8 +350,6 @@ new class extends Component {
 
                     <i class="bi bi-three-dots"></i>
 
-                    {{ $moreInfos ? 'Masquer' : 'Plus' }}
-
                 </button>
 
             </div>
@@ -343,30 +359,6 @@ new class extends Component {
                 <div class="card bg-light border-0 mb-3">
 
                     <div class="card-body">
-
-                        {{-- Remise --}}
-                        <div class="mb-3">
-
-                            <label for="discount" class="form-label fw-semibold">
-
-                                <i class="bi bi-percent text-warning me-1"></i>
-                                Remise
-
-                            </label>
-
-                            <div class="input-group">
-
-                                <input type="number" id="discount" min="0" class="form-control"
-                                    wire:model.live.blur="discount" placeholder="0">
-
-                                <span class="input-group-text">
-                                    %
-                                </span>
-
-                            </div>
-
-                        </div>
-
 
                         {{-- Mode de paiement --}}
                         <div class="mb-3">
@@ -434,7 +426,7 @@ new class extends Component {
                     <div class="d-flex justify-content-between align-items-center">
 
                         <span class="fw-semibold text-muted">
-                            Total :
+                            Total de la commande
                         </span>
 
                         <span class="fs-4 fw-bold text-success">
@@ -480,14 +472,6 @@ new class extends Component {
 
                     </small>
 
-                </div>
-            @endif
-
-            @if ($error_stock)
-                <div class="text-end mt-2">
-                    <small class="text-muted text-danger">
-                        {{ $error_stock }}
-                </small>
                 </div>
             @endif
 

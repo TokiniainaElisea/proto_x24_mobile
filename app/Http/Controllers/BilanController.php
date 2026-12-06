@@ -2,9 +2,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BilanPeriodeRequest;
+use App\Models\Expense;
 use App\Models\SaleDetail;
 use App\Models\Sales;
 use App\Models\Category;
+use App\Models\Mouvement;
 use App\Models\Product;
 
 class BilanController extends Controller
@@ -69,7 +71,7 @@ class BilanController extends Controller
 
             }
 
-            // On peut ignorer les catégories sans vente, ou ce que vous voulez 
+            // On peut ignorer les catégories sans vente
             if ($quantity > 0) {
                 $labels[] = $category->name_category;
                 $data[]   = $quantity;
@@ -182,6 +184,12 @@ class BilanController extends Controller
         ];
     }
 
+    public function totalExpenses($begin, $ending)
+    {
+        return Expense::whereBetween('created_at', [$begin, $ending])
+            ->sum('amount');
+    }
+
     public function index(BilanPeriodeRequest $periode)
     {
         $p = $periode->validated();
@@ -195,6 +203,10 @@ class BilanController extends Controller
         $salesEvolution = [];
         $topProducts    = [];
         $stock          = $this->stockState();
+        $totalExpenses  = null;
+        $stockQuantity = null;
+        $stockCostValue = null;
+        $stockSellingValue = null;
 
         if ($p) {
 
@@ -241,6 +253,31 @@ class BilanController extends Controller
                 $p['begin'] . ' 00:00:00',
                 $p['ending'] . ' 23:59:59'
             );
+
+            //total des dépenses
+            $totalExpenses = $this->totalExpenses(
+                $p['begin'] . ' 00:00:00',
+                $p['ending'] . ' 23:59:59'
+            );
+
+            // Quantité totale actuellement en stock
+            $stockQuantity = Mouvement::where('in_stock', '>', 0)
+                ->sum('in_stock');
+
+            // Valeur actuelle du stock au prix d'achat
+            $stockCostValue = Mouvement::where('in_stock', '>', 0)
+                ->selectRaw('SUM(in_stock * provider_price) AS total')
+                ->value('total') ?? 0;
+
+            // Valeur commerciale du stock au prix de vente actuel
+            $stockSellingValue = Mouvement::query()
+                ->join('products', 'products.id', '=', 'mouvements.product_id')
+                ->where('mouvements.in_stock', '>', 0)
+                ->selectRaw(
+                    'SUM(mouvements.in_stock * products.price) AS total'
+                )
+                ->value('total') ?? 0;
+
         }
 
         return view('bilan.bilan', [
@@ -253,8 +290,12 @@ class BilanController extends Controller
             'products'             => $products,
             'meanSale'             => $meanSale,
             'clients'              => $clients,
-            'benefice'             => $benefice,
+            'benefice'             => $benefice - $totalExpenses,
             'turnover'             => $turnover,
+            'totalExpenses'        => $totalExpenses,
+            'stockQuantity'        => $stockQuantity,
+            'stockCostValue'       => $stockCostValue,
+            'stockSellingValue'    => $stockSellingValue,
             'begin'                => $p['begin'] ?? null,
             'ending'               => $p['ending'] ?? null,
         ]);

@@ -1,120 +1,150 @@
 <div class="card shadow-sm my-3">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
 
-    <div class="card-header bg-dark text-white">
         <h5 class="mb-0">
+
             <i class="bi bi-funnel-fill me-2"></i>
             Filtrer les devis
+
         </h5>
+
+        <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#salesFilters"
+            aria-expanded="true" aria-controls="salesFilters">
+
+            <i class="bi bi-chevron-down"></i>
+
+        </button>
+
     </div>
 
-    <div class="card-body">
+    <div class="accordion-collapse collapse" id="salesFilters">
 
-        <form method="GET">
+        <div class="card-body">
 
-            <div class="row g-3">
+            <form method="GET">
 
-                <div class="col-lg-2 col-md-6">
+                <div class="row g-3">
 
-                    <label class="form-label">
-                        <i class="bi bi-calendar-event me-1 text-primary"></i>
-                        Début
-                    </label>
+                    <div class="col-lg-2 col-md-6">
 
-                    <input
-                        type="date"
-                        name="begin"
-                        class="form-control"
-                        value="{{ request('begin') }}">
+                        <label class="form-label">
+
+                            <i class="bi bi-calendar-event me-1 text-primary"></i>
+                            Début
+
+                        </label>
+
+                        <input type="date" name="begin" class="form-control" value="{{ request('begin') }}">
+
+                    </div>
+
+
+                    {{-- ================================ --}}
+                    {{-- DATE FIN                         --}}
+                    {{-- ================================ --}}
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+
+                            <i class="bi bi-calendar-check me-1 text-success"></i>
+                            Fin
+
+                        </label>
+
+                        <input type="date" name="ending" class="form-control" value="{{ request('ending') }}">
+
+                    </div>
+
+
+                    {{-- ================================ --}}
+                    {{-- COMMANDE                          --}}
+                    {{-- ================================ --}}
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+
+                            <i class="bi bi-receipt me-1 text-warning"></i>
+                            Devis
+
+                        </label>
+
+                        <input type="text" name="quote_reference" class="form-control" placeholder="Référence..."
+                            value="{{ request('quote_reference') }}">
+
+                    </div>
+
+
+                    {{-- ================================ --}}
+                    {{-- MONTANT                           --}}
+                    {{-- ================================ --}}
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+
+                            <i class="bi bi-cash-stack me-1 text-success"></i>
+                            Montant
+
+                        </label>
+
+                        <input type="number" name="montant" class="form-control" placeholder="Montant"
+                            value="{{ request('montant') }}">
+
+                    </div>
+
+
+                    {{-- ================================ --}}
+                    {{-- CLIENT                            --}}
+                    {{-- ================================ --}}
+
+                    <div class="col-lg-4 col-md-12">
+
+                        <label class="form-label">
+
+                            <i class="bi bi-person-fill me-1 text-info"></i>
+                            Client
+
+                        </label>
+
+                        <input type="text" name="name_client" class="form-control" placeholder="Nom du client..."
+                            value="{{ request('name_client') }}">
+
+                    </div>
 
                 </div>
 
-                <div class="col-lg-2 col-md-6">
 
-                    <label class="form-label">
-                        <i class="bi bi-calendar-check me-1 text-success"></i>
-                        Fin
-                    </label>
+                <hr>
 
-                    <input
-                        type="date"
-                        name="ending"
-                        class="form-control"
-                        value="{{ request('ending') }}">
 
-                </div>
+                {{-- ================================ --}}
+                {{-- BOUTONS                           --}}
+                {{-- ================================ --}}
 
-                <div class="col-lg-2 col-md-6">
+                <div class="d-flex justify-content-end gap-2">
 
-                    <label class="form-label">
-                        <i class="bi bi-receipt me-1 text-warning"></i>
-                        Devis
-                    </label>
+                    <a href="{{ route('devis') }}" class="btn btn-outline-secondary">
 
-                    <input
-                        type="text"
-                        name="quote_reference"
-                        class="form-control"
-                        placeholder="Référence..."
-                        value="{{ request('quote_reference') }}">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Réinitialiser
+
+                    </a>
+
+
+                    <button type="submit" class="btn btn-primary">
+
+                        <i class="bi bi-search me-1"></i>
+                        Rechercher
+
+                    </button>
 
                 </div>
 
-                <div class="col-lg-2 col-md-6">
+            </form>
 
-                    <label class="form-label">
-                        <i class="bi bi-cash-stack me-1 text-success"></i>
-                        Montant
-                    </label>
-
-                    <input
-                        type="number"
-                        name="montant"
-                        class="form-control"
-                        placeholder="Montant"
-                        value="{{ request('montant') }}">
-
-                </div>
-
-                <div class="col-lg-4 col-md-12">
-
-                    <label class="form-label">
-                        <i class="bi bi-person-fill me-1 text-info"></i>
-                        Client
-                    </label>
-
-                    <input
-                        type="text"
-                        name="name_client"
-                        class="form-control"
-                        placeholder="Nom du client..."
-                        value="{{ request('name_client') }}">
-
-                </div>
-
-            </div>
-
-            <hr>
-
-            <div class="d-flex justify-content-end">
-
-                <a href="{{ route('devis') }}"
-                   class="btn btn-outline-secondary me-2">
-
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                    Réinitialiser
-
-                </a>
-
-                <button class="btn btn-primary">
-
-                    <i class="bi bi-search"></i>
-                    Rechercher
-
-                </button>
-
-            </div>
-
-        </form>
+        </div>
 
     </div>
 

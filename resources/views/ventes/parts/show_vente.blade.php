@@ -216,133 +216,93 @@
         {{-- Produits --}}
         <div class="card border-0 shadow-sm mb-3">
 
-            <div class="card-header bg-dark text-white">
-                <i class="bi bi-cart-check-fill text-success me-2"></i>
-                Produits de la commande
-            </div>
+    <div class="card-header bg-dark text-white">
+        <i class="bi bi-cart-check-fill text-success me-2"></i>
+        Produits de la commande
+    </div>
 
-            <div class="card-body">
+    <div class="card-body">
 
-                <div class="sale-table-wrapper">
+        @foreach ($sale->saledetail as $detail)
 
-                    <div class="table-responsive">
+            <div class="card border shadow-sm mb-3">
 
-                        <table class="table table-hover align-middle mb-0 sale-table">
+                {{-- ================= EN-TÊTE : PHOTO + NOM + RÉFÉRENCE ================= --}}
+                <div class="card-header bg-white d-flex align-items-center">
 
-                            <thead class="table-light">
+                    @if ($detail->product->image_path ?? false)
+                        <img src="{{ asset($detail->product->image_path) }}" alt="product"
+                            class="rounded me-3" width="50" height="50" style="object-fit: cover;">
+                    @else
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center me-3"
+                            style="width: 50px; height: 50px; flex-shrink: 0;">
+                            <i class="bi bi-box text-muted"></i>
+                        </div>
+                    @endif
 
-                                <tr>
+                    <div class="overflow-hidden">
 
-                                    <th>
-                                        Produit
-                                    </th>
+                        <div class="fw-semibold text-truncate">
+                            {{ $detail->product->name_product ?? 'Produit supprimé' }}
+                        </div>
 
-                                    <th>
-                                        Ref
-                                    </th>
+                        <small class="text-muted">
+                            <i class="bi bi-upc-scan me-1"></i>
+                            {{ $detail->product->reference ?? '---' }}
+                        </small>
 
-                                    <th class="text-center">
-                                        PU
-                                    </th>
+                    </div>
 
-                                    <th class="text-center">
-                                        Qte
-                                    </th>
+                </div>
 
-                                    <th class="text-end">
-                                        Total
-                                    </th>
+                {{-- ================= CORPS : PU + QTÉ + TOTAL ================= --}}
+                <div class="card-body py-2">
 
-                                </tr>
+                    {{-- Prix unitaire --}}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">
+                            <i class="bi bi-tag-fill me-1"></i>
+                            Prix unitaire
+                        </span>
+                        <span class="fw-semibold">
+                            {{ number_format($detail->price ?? $detail->product->price, 0, ',', ' ') }} Ar
+                        </span>
+                    </div>
 
-                            </thead>
+                    {{-- Quantité --}}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">
+                            <i class="bi bi-boxes me-1"></i>
+                            Quantité
+                        </span>
+                        <span class="badge bg-info text-dark">
+                            {{ $detail->quantity }}
+                        </span>
+                    </div>
 
+                    {{-- Séparateur --}}
+                    <hr class="my-2">
 
-                            <tbody>
-
-                                @foreach ($sale->saledetail as $detail)
-                                    <tr>
-
-                                        {{-- ================= PRODUIT ================= --}}
-                                        <td>
-
-                                            <div class="d-flex align-items-center product-cell">
-
-                                                @if ($detail->product->image_path ?? false)
-                                                    <img src="{{ asset($detail->product->image_path) }}" alt="product"
-                                                        class="rounded me-2 product-image">
-                                                @else
-                                                    <div
-                                                        class="bg-light rounded d-flex align-items-center justify-content-center me-2 product-image">
-
-                                                        <i class="bi bi-box text-muted"></i>
-
-                                                    </div>
-                                                @endif
-
-
-                                                <strong class="product-name">
-
-                                                    {{ $detail->product->name_product ?? 'Produit supprimé' }}
-
-                                                </strong>
-
-                                            </div>
-
-                                        </td>
-
-
-                                        {{-- ================= REFERENCE ================= --}}
-                                        <td class="reference-cell">
-
-                                            {{ $detail->product->reference ?? '---' }}
-
-                                        </td>
-
-
-                                        {{-- ================= PRIX ================= --}}
-                                        <td class="text-center price-cell">
-
-                                            {{ number_format($detail->price ?? $detail->product->price, 0, ',', ' ') }}
-                                            Ar
-
-                                        </td>
-
-
-                                        {{-- ================= QUANTITE ================= --}}
-                                        <td class="text-center">
-
-                                            <span class="badge bg-info text-dark quantity-badge">
-
-                                                {{ $detail->quantity }}
-
-                                            </span>
-
-                                        </td>
-
-
-                                        {{-- ================= TOTAL ================= --}}
-                                        <td class="text-end fw-semibold total-cell">
-
-                                            {{ number_format(($detail->price ?? $detail->product->price) * $detail->quantity, 0, ',', ' ') }}
-                                            Ar
-
-                                        </td>
-
-                                    </tr>
-                                @endforeach
-
-                            </tbody>
-
-                        </table>
-
+                    {{-- Total --}}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">
+                            <i class="bi bi-calculator me-1"></i>
+                            Total
+                        </span>
+                        <span class="fw-bold text-success">
+                            {{ number_format(($detail->price ?? $detail->product->price) * $detail->quantity, 0, ',', ' ') }} Ar
+                        </span>
                     </div>
 
                 </div>
 
             </div>
 
-        </div>
+        @endforeach
+
+    </div>
+
+</div>
 
 
         {{-- Partie financière --}}
@@ -487,241 +447,5 @@
         </div>
 
     </div>
-    <style>
-        /*
-        ============================================================
-        CONTENEUR DU TABLEAU
-        ============================================================
-        */
-
-        .sale-table-wrapper {
-            width: 100%;
-            max-width: 100%;
-        }
-
-
-        /*
-        ============================================================
-        SCROLL HORIZONTAL
-        ============================================================
-        */
-
-        .sale-table-wrapper .table-responsive {
-            width: 100%;
-            max-width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-
-            /*
-            Permet un scroll horizontal plus agréable
-            sur les appareils tactiles.
-            */
-            -webkit-overflow-scrolling: touch;
-        }
-
-
-        /*
-        ============================================================
-        TABLEAU
-        ============================================================
-        */
-
-        .sale-table {
-            min-width: 650px;
-        }
-
-
-        /*
-        Empêche les cellules de créer
-        des retours à la ligne.
-        */
-
-        .sale-table th,
-        .sale-table td {
-            white-space: nowrap;
-        }
-
-
-        /*
-        ============================================================
-        PRODUIT
-        ============================================================
-        */
-
-        .product-cell {
-            min-width: 190px;
-        }
-
-
-        .product-image {
-            width: 35px;
-            height: 35px;
-            min-width: 35px;
-
-            object-fit: cover;
-        }
-
-
-        .product-name {
-            white-space: nowrap;
-        }
-
-
-        /*
-        ============================================================
-        REFERENCE
-        ============================================================
-        */
-
-        .reference-cell {
-            min-width: 100px;
-        }
-
-
-        /*
-        ============================================================
-        PRIX
-        ============================================================
-        */
-
-        .price-cell {
-            min-width: 100px;
-        }
-
-
-        /*
-        ============================================================
-        TOTAL
-        ============================================================
-        */
-
-        .total-cell {
-            min-width: 120px;
-        }
-
-
-        /*
-        ============================================================
-        QUANTITE
-        ============================================================
-        */
-
-        .quantity-badge {
-            min-width: 30px;
-        }
-
-
-        /*
-        ============================================================
-        MOBILE
-        ============================================================
-        */
-
-        @media (max-width: 767.98px) {
-
-            .sale-table {
-                min-width: 600px;
-                font-size: 0.78rem;
-            }
-
-
-            .sale-table th,
-            .sale-table td {
-                padding: 0.5rem 0.4rem;
-            }
-
-
-            /*
-            Image légèrement plus petite
-            */
-
-            .product-image {
-                width: 30px;
-                height: 30px;
-                min-width: 30px;
-            }
-
-
-            /*
-            Nom du produit
-            */
-
-            .product-cell {
-                min-width: 170px;
-            }
-
-
-            .product-name {
-                font-size: 0.78rem;
-            }
-
-
-            /*
-            Référence
-            */
-
-            .reference-cell {
-                min-width: 90px;
-            }
-
-
-            /*
-            Prix
-            */
-
-            .price-cell {
-                min-width: 90px;
-            }
-
-
-            /*
-            Total
-            */
-
-            .total-cell {
-                min-width: 110px;
-            }
-
-        }
-
-
-        /*
-        ============================================================
-        TRÈS PETITS ÉCRANS
-        ============================================================
-        */
-
-        @media (max-width: 400px) {
-
-            .sale-table {
-                min-width: 570px;
-                font-size: 0.72rem;
-            }
-
-
-            .sale-table th,
-            .sale-table td {
-                padding: 0.4rem 0.3rem;
-            }
-
-
-            .product-cell {
-                min-width: 160px;
-            }
-
-
-            .product-name {
-                font-size: 0.72rem;
-            }
-
-
-            .product-image {
-                width: 28px;
-                height: 28px;
-                min-width: 28px;
-            }
-
-        }
-    </style>
 
 @endsection

@@ -11,13 +11,6 @@
 
             <div>
 
-                <a href="{{ route('devis') }}" class="btn btn-outline-secondary mb-2">
-
-                    <i class="bi bi-arrow-left me-1"></i>
-                    Retour
-
-                </a>
-
                 <h2 class="fw-bold mb-0">
 
                     <i class="bi bi-receipt-cutoff text-primary me-2"></i>
@@ -35,8 +28,14 @@
 
             </div>
 
+             <a href="{{ route('devis') }}" class="btn btn-outline-secondary mb-2">
 
-            <div class="d-flex">
+                    <i class="bi bi-arrow-left me-1"></i>
+                </a>
+
+        </div>
+
+         <div class="d-flex mb-3">
 
                 @if ($isValidable && $quote->status !== 'Validé' && $quote->status !== 'Annulé')
                     <button class="btn btn-primary me-2" data-bs-target="#confirmValidateQuoteModalLabel"
@@ -62,9 +61,6 @@
                 </a>
 
             </div>
-
-        </div>
-
 
         {{-- Informations principales --}}
         <div class="row mb-3">
@@ -311,181 +307,132 @@
         {{-- Produits --}}
         <div class="card border-0 shadow-sm mb-3">
 
-            <div class="card-header bg-dark text-white">
-
-                <i class="bi bi-cart-check-fill text-success me-2"></i>
-
-                Produits
-
-            </div>
-
-
-            <div class="card-body">
-
-                <div class="table-responsive">
-
-                    <table class="table table-hover align-middle mb-0">
-
-                        <thead class="table-light">
-
-                            <tr>
-
-                                <th>Produit</th>
-
-                                <th>Référence</th>
-
-                                <th class="text-center">
-                                    Prix unitaire
-                                </th>
-
-                                <th class="text-center">
-                                    Quantité
-                                </th>
-
-                                <th class="text-center">
-                                    Remise
-                                </th>
-
-                                <th class="text-end">
-                                    Sous-total
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody>
-
-                            @foreach ($quote->devis_details as $detail)
-                                @php
-
-                                    $unitPrice = $detail->price ?? $detail->product->price;
-
-                                    $quantity = $detail->quantity;
-
-                                    $lineTotal = $unitPrice * $quantity;
-
-                                    $lineDiscount = $detail->line_discount ?? 0;
-
-                                    $discountAmount = $lineDiscount;
-
-                                    $lineTotalAfterDiscount = $lineTotal - $discountAmount;
-
-                                @endphp
-
-
-                                <tr>
-
-                                    {{-- Produit --}}
-                                    <td>
-
-                                        <div class="d-flex align-items-center">
-
-                                            @if ($detail->product->image_path ?? false)
-                                                <img src="{{ asset($detail->product->image_path) }}" alt="product"
-                                                    class="rounded me-2" style="width:45px;height:45px;object-fit:cover;">
-                                            @else
-                                                <div class="bg-light rounded d-flex align-items-center justify-content-center me-2"
-                                                    style="width:45px;height:45px;">
-
-                                                    <i class="bi bi-box text-muted"></i>
-
-                                                </div>
-                                            @endif
-
-
-                                            <strong>
-
-                                                {{ $detail->product->name_product ?? 'Produit supprimé' }}
-
-                                            </strong>
-
-                                        </div>
-
-                                    </td>
-
-
-                                    {{-- Référence --}}
-                                    <td>
-
-                                        {{ $detail->product->reference ?? '---' }}
-
-                                    </td>
-
-
-                                    {{-- Prix unitaire --}}
-                                    <td class="text-center">
-
-                                        {{ number_format($unitPrice, 0, ',', ' ') }} Ar
-
-                                    </td>
-
-
-                                    {{-- Quantité --}}
-                                    <td class="text-center">
-
-                                        <span class="badge bg-info text-dark">
-
-                                            {{ $quantity }}
-
-                                        </span>
-
-                                    </td>
-
-
-                                    {{-- Remise --}}
-                                    <td class="text-center">
-
-                                        @if ($lineDiscount > 0)
-                                            <small class="d-block text-danger mt-1">
-
-                                                - {{ number_format($discountAmount, 0, ',', ' ') }} Ar
-
-                                            </small>
-                                        @else
-                                            <span class="text-muted">
-
-                                                —
-
-                                            </span>
-                                        @endif
-
-                                    </td>
-
-
-                                    {{-- Sous-total --}}
-                                    <td class="text-end fw-semibold">
-
-                                        @if ($lineDiscount > 0)
-                                            <small class="text-muted text-decoration-line-through d-block">
-
-                                                {{ number_format($lineTotal, 0, ',', ' ') }} Ar
-
-                                            </small>
-                                        @endif
-
-                                        <span class="{{ $lineDiscount > 0 ? 'text-success' : '' }}">
-
-                                            {{ number_format($lineTotalAfterDiscount, 0, ',', ' ') }}
-                                            Ar
-
-                                        </span>
-
-                                    </td>
-
-                                </tr>
-                            @endforeach
-
-                        </tbody>
-
-                    </table>
+    <div class="card-header bg-dark text-white">
+        <i class="bi bi-cart-check-fill text-success me-2"></i>
+        Produits
+    </div>
+
+    <div class="card-body">
+
+        @foreach ($quote->devis_details as $detail)
+
+            @php
+                $unitPrice = $detail->price ?? $detail->product->price;
+
+                $quantity = $detail->quantity;
+
+                $lineTotal = $unitPrice * $quantity;
+
+                $lineDiscount = $detail->line_discount ?? 0;
+
+                $discountAmount = $lineDiscount;
+
+                $lineTotalAfterDiscount = $lineTotal - $discountAmount;
+            @endphp
+
+            <div class="card border shadow-sm mb-3">
+
+                {{-- ================= EN-TÊTE : PHOTO + NOM + RÉFÉRENCE ================= --}}
+                <div class="card-header bg-white d-flex align-items-center">
+
+                    @if ($detail->product->image_path ?? false)
+                        <img src="{{ asset($detail->product->image_path) }}" alt="product"
+                            class="rounded me-3" width="50" height="50" style="object-fit: cover;">
+                    @else
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center me-3"
+                            style="width: 50px; height: 50px; flex-shrink: 0;">
+                            <i class="bi bi-box text-muted"></i>
+                        </div>
+                    @endif
+
+                    <div class="overflow-hidden">
+
+                        <div class="fw-semibold text-truncate">
+                            {{ $detail->product->name_product ?? 'Produit supprimé' }}
+                        </div>
+
+                        <small class="text-muted">
+                            <i class="bi bi-upc-scan me-1"></i>
+                            {{ $detail->product->reference ?? '---' }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {{-- ================= CORPS : PRIX + QUANTITÉ + REMISE ================= --}}
+                <div class="card-body py-2">
+
+                    {{-- Prix unitaire --}}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">
+                            <i class="bi bi-tag-fill me-1"></i>
+                            Prix unitaire
+                        </span>
+                        <span class="fw-semibold">
+                            {{ number_format($unitPrice, 0, ',', ' ') }} Ar
+                        </span>
+                    </div>
+
+                    {{-- Quantité --}}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">
+                            <i class="bi bi-boxes me-1"></i>
+                            Quantité
+                        </span>
+                        <span class="badge bg-info text-dark">
+                            {{ $quantity }}
+                        </span>
+                    </div>
+
+                    {{-- Remise --}}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">
+                            <i class="bi bi-percent me-1"></i>
+                            Remise
+                        </span>
+
+                        @if ($lineDiscount > 0)
+                            <span class="text-danger fw-semibold">
+                                - {{ number_format($discountAmount, 0, ',', ' ') }} Ar
+                            </span>
+                        @else
+                            <span class="text-muted">—</span>
+                        @endif
+                    </div>
+
+                    {{-- Séparateur --}}
+                    <hr class="my-2">
+
+                    {{-- Sous-total --}}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">
+                            <i class="bi bi-calculator me-1"></i>
+                            Sous-total
+                        </span>
+
+                        <div class="text-end">
+                            @if ($lineDiscount > 0)
+                                <small class="text-muted text-decoration-line-through d-block">
+                                    {{ number_format($lineTotal, 0, ',', ' ') }} Ar
+                                </small>
+                            @endif
+
+                            <span class="fw-bold {{ $lineDiscount > 0 ? 'text-success' : '' }}">
+                                {{ number_format($lineTotalAfterDiscount, 0, ',', ' ') }} Ar
+                            </span>
+                        </div>
+                    </div>
 
                 </div>
 
             </div>
 
-        </div>
+        @endforeach
+
+    </div>
+
+</div>
 
 
         {{-- Partie financière --}}

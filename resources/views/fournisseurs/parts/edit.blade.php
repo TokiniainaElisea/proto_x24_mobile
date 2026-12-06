@@ -26,7 +26,7 @@
 
             </div>
 
-            <a href="{{ url()->previous() }}" class="btn btn-outline-secondary">
+            <a href="{{ route('provider') }}" class="btn btn-outline-secondary">
 
                 <i class="bi bi-arrow-left me-1"></i>
             </a>

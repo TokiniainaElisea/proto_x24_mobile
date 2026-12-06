@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Client;
 use App\Models\SaleDetail;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\Syncable;
 
 class Sales extends Model
 {
@@ -15,7 +16,9 @@ class Sales extends Model
         'total_price',
         'note',
         'payment_method',
-        'sale_reference'
+        'sale_reference',
+        'sync_id',
+        'synced_at'
     ];
 
     public function saledetail(){

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\Syncable;
 
 class Expense extends Model
 {
@@ -10,6 +11,8 @@ class Expense extends Model
         'label',
         'amount',
         'type',
-        'note'
+        'note',
+        'sync_id',
+        'synced_at'
     ];
 }

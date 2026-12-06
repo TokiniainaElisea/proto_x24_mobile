@@ -365,144 +365,73 @@
 
                 <div class="card border-0 shadow-sm">
 
-                    <div
-                        class="card-header bg-dark text-white
-                            d-flex justify-content-between align-items-center">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
 
                         <h5 class="mb-0">
-
                             <i class="bi bi-clock-history me-2"></i>
                             Historique des ventes
-
                         </h5>
 
                         <span class="badge bg-primary">
-
-                            {{ $client->sales->count() }}
-                            vente(s)
-
+                            {{ $client->sales->count() }} vente(s)
                         </span>
 
                     </div>
 
 
-                    <div class="card-body p-0">
-                        <div class="sales-table-wrapper">
+                    <div class="card-body p-2 p-md-3">
 
-                            <div class="table-responsive">
+                        @forelse($sales as $sale)
+                            <div class="card border shadow-sm mb-3">
 
-                                <table class="table table-hover align-middle mb-0 sales-table">
+                                {{-- ================= EN-TÊTE : RÉFÉRENCE + TOTAL ================= --}}
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
 
-                                    <thead class="table-light">
+                                    <span class="fw-semibold text-primary text-truncate">
+                                        <i class="bi bi-receipt me-1"></i>
+                                        {{ $sale->sale_reference }}
+                                    </span>
 
-                                        <tr>
+                                    <span class="badge bg-success ms-2">
+                                        {{ number_format($sale->total_price, 0, ',', ' ') }} Ar
+                                    </span>
 
-                                            <th>
-                                                Commande
-                                            </th>
+                                </div>
 
-                                            <th>
-                                                Date
-                                            </th>
+                                {{-- ================= CORPS : DATE ================= --}}
+                                <div class="card-body py-2">
 
-                                            <th>
-                                                Total
-                                            </th>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-calendar-event text-muted me-2"></i>
+                                        <span>{{ $sale->created_at->format('d/m/Y H:i') }}</span>
+                                    </div>
 
-                                            <th class="text-center">
-                                                Action
-                                            </th>
+                                </div>
 
-                                        </tr>
+                                {{-- ================= PIED : ACTION ================= --}}
+                                <div class="card-footer bg-white">
 
-                                    </thead>
+                                    <a href="{{ route('show_vente', $sale) }}"
+                                        class="btn btn-info text-white btn-sm w-100">
+                                        <i class="bi bi-eye-fill me-1"></i>
+                                        Voir la vente
+                                    </a>
 
-
-                                    <tbody>
-
-                                        @forelse($sales as $sale)
-                                            <tr>
-
-                                                {{-- ================= COMMANDE ================= --}}
-                                                <td>
-
-                                                    <span class="fw-semibold text-primary sale-reference">
-
-                                                        <i class="bi bi-receipt me-1"></i>
-
-                                                        {{ $sale->sale_reference }}
-
-                                                    </span>
-
-                                                </td>
-
-
-
-                                                {{-- ================= DATE ================= --}}
-                                                <td>
-
-                                                    <span class="sale-date">
-
-                                                        <i class="bi bi-calendar-event text-muted me-1"></i>
-
-                                                        {{ $sale->created_at->format('d/m/Y H:i') }}
-
-                                                    </span>
-
-                                                </td>
-
-
-                                                {{-- ================= TOTAL ================= --}}
-                                                <td>
-
-                                                    <span class="badge bg-success sale-total">
-
-                                                        {{ number_format($sale->total_price, 0, ',', ' ') }} Ar
-
-                                                    </span>
-
-                                                </td>
-
-
-                                                {{-- ================= ACTION ================= --}}
-                                                <td class="text-center">
-
-                                                    <a href="{{ route('show_vente', $sale) }}"
-                                                        class="btn btn-info btn-sm text-white sale-action"
-                                                        title="Voir la vente">
-
-                                                        <i class="bi bi-eye-fill"></i>
-
-                                                    </a>
-
-                                                </td>
-
-                                            </tr>
-
-
-                                        @empty
-
-                                            <tr>
-
-                                                <td colspan="5" class="text-center py-5 text-muted">
-
-                                                    <i class="bi bi-cart-x fs-1 d-block mb-2"></i>
-
-                                                    Aucune vente enregistrée.
-
-                                                </td>
-
-                                            </tr>
-                                        @endforelse
-
-                                    </tbody>
-
-                                </table>
-
-                                {{ $sales->links() }}
+                                </div>
 
                             </div>
 
+                        @empty
+
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-cart-x fs-1 d-block mb-2"></i>
+                                Aucune vente enregistrée.
+                            </div>
+                        @endforelse
+
+                        {{-- ================= PAGINATION ================= --}}
+                        <div class="mt-3">
+                            {{ $sales->links() }}
                         </div>
 
                     </div>
@@ -514,216 +443,4 @@
         </div>
 
     </div>
-
-    <style>
-        /*
-                    
-
-                CONTENEUR
-                    
-
-                */
-
-        .sales-table-wrapper {
-            width: 100%;
-            max-width: 100%;
-        }
-
-
-        /*
-                    
-
-                SCROLL HORIZONTAL
-                    
-
-                */
-
-        .sales-table-wrapper .table-responsive {
-            width: 100%;
-            max-width: 100%;
-
-            overflow-x: auto;
-            overflow-y: hidden;
-
-            /*
-                    Scroll fluide sur mobile
-                    */
-
-            -webkit-overflow-scrolling: touch;
-        }
-
-
-        /*
-                    
-
-                TABLEAU
-                    
-
-                */
-
-        .sales-table {
-            min-width: 650px;
-        }
-
-
-        /*
-                Empêche les textes de passer
-                sur plusieurs lignes.
-                */
-
-        .sales-table th,
-        .sales-table td {
-            white-space: nowrap;
-        }
-
-
-        /*
-                    
-
-                COLONNES
-                    
-
-                */
-
-        .sale-reference {
-            min-width: 120px;
-        }
-
-
-        .sale-client {
-            min-width: 150px;
-        }
-
-
-        .sale-date {
-            min-width: 140px;
-        }
-
-
-        .sale-total {
-            min-width: 110px;
-            display: inline-block;
-            text-align: center;
-        }
-
-
-        .sale-action {
-            min-width: 32px;
-        }
-
-
-        /*
-                    
-
-                MOBILE
-                    
-
-                */
-
-        @media (max-width: 767.98px) {
-
-            .sales-table {
-                min-width: 600px;
-                font-size: 0.78rem;
-            }
-
-
-            .sales-table th,
-            .sales-table td {
-                padding: 0.5rem 0.4rem;
-            }
-
-
-            /*
-                    Commande
-                    */
-
-            .sale-reference {
-                min-width: 110px;
-            }
-
-
-            /*
-                    Client
-                    */
-
-            .sale-client {
-                min-width: 135px;
-            }
-
-
-            /*
-                    Date
-                    */
-
-            .sale-date {
-                min-width: 125px;
-            }
-
-
-            /*
-                    Total
-                    */
-
-            .sale-total {
-                min-width: 100px;
-                font-size: 0.75rem;
-            }
-
-
-            /*
-                    Bouton
-                    */
-
-            .sale-action {
-                padding: 0.25rem 0.4rem;
-            }
-
-        }
-
-
-        /*
-                    
-
-                TRÈS PETITS ÉCRANS
-                    
-
-                */
-
-        @media (max-width: 400px) {
-
-            .sales-table {
-                min-width: 560px;
-                font-size: 0.72rem;
-            }
-
-
-            .sales-table th,
-            .sales-table td {
-                padding: 0.4rem 0.3rem;
-            }
-
-
-            .sale-reference {
-                min-width: 100px;
-            }
-
-
-            .sale-client {
-                min-width: 125px;
-            }
-
-
-            .sale-date {
-                min-width: 120px;
-            }
-
-
-            .sale-total {
-                min-width: 90px;
-                font-size: 0.7rem;
-            }
-
-        }
-    </style>
 @endsection

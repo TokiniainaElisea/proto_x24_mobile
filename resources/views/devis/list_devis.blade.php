@@ -15,108 +15,74 @@
 
     <div class="card-body">
 
-        <div class="table-responsive">
+        @forelse($quotes as $quote)
 
-            <table class="table table-hover align-middle">
+            <div class="card border shadow-sm mb-3">
 
-                <thead>
+                {{-- ================= EN-TÊTE : RÉFÉRENCE + STATUT ================= --}}
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
 
-                    <tr>
-                        <th>Client</th>
-                        <th>Devis</th>
-                        <th>Nom</th>
-                        <th>Date</th>
-                        <th>Status</th>
-                        <th width="80">Action</th>
-                    </tr>
+                    <span class="fw-semibold text-primary text-truncate">
+                        <i class="bi bi-receipt me-1"></i>
+                        {{ $quote->quote_reference }}
+                    </span>
 
-                </thead>
+                    @if ($quote->status == 'En cours' || $quote->status == 'Validé')
+                        <span class="badge bg-success ms-2">
+                            {{ $quote->status }}
+                        </span>
+                    @else
+                        <span class="badge bg-danger ms-2">
+                            {{ $quote->status }}
+                        </span>
+                    @endif
 
-                <tbody>
+                </div>
 
-                    @forelse($quotes as $quote)
-                        <tr>
+                {{-- ================= CORPS : CLIENT + DATE ================= --}}
+                <div class="card-body py-2">
 
-                            <td>
+                    {{-- Client --}}
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-person-fill text-secondary me-2"></i>
+                        <span class="text-truncate">{{ $quote->client->name }}</span>
+                        <span class="badge bg-secondary ms-2">
+                            <i class="bi bi-person-badge-fill me-1"></i>
+                            {{ $quote->client->client_number }}
+                        </span>
+                    </div>
 
-                                <span class="badge bg-secondary">
-                                    <i class="bi bi-person-badge-fill me-1"></i>
-                                    {{ $quote->client->client_number }}
-                                </span>
+                    {{-- Date --}}
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-calendar-event text-muted me-2"></i>
+                        <span>{{ $quote->created_at->format('d/m/Y H:i') }}</span>
+                    </div>
 
-                            </td>
+                </div>
 
-                            <td>
+                {{-- ================= PIED : ACTION ================= --}}
+                <div class="card-footer bg-white">
 
-                                <span class="fw-semibold text-primary">
-                                    {{ $quote->quote_reference }}
-                                </span>
+                    <a href="{{ route('show_devis', $quote) }}"
+                        class="btn btn-info text-white btn-sm w-100">
+                        <i class="bi bi-eye-fill me-1"></i>
+                        Voir les détails
+                    </a>
 
-                            </td>
+                </div>
 
-                            <td>
+            </div>
 
-                                <i class="bi bi-person-fill text-secondary me-1"></i>
+        @empty
 
-                                {{ $quote->client->name }}
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                Aucun devis trouvé.
+            </div>
 
-                            </td>
+        @endforelse
 
-                            <td>
-
-                                <i class="bi bi-calendar-event me-1 text-muted"></i>
-
-                                {{ $quote->created_at->format('d/m/Y H:i') }}
-
-                            </td>
-
-                            <td>
-
-                                @if ($quote->status == 'En cours' || $quote->status == 'Validé')
-                                    <span class="badge bg-success fs-6">
-                                        {{ $quote->status }}
-                                    </span>
-                                @else
-                                    <span class="badge bg-danger fs-6">
-                                        {{ $quote->status }}
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td>
-
-                                <a href="{{ route('show_devis', $quote) }}" class="btn btn-info btn-sm text-white"
-                                    title="Voir les détails">
-
-                                    <i class="bi bi-eye-fill"></i>
-
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-
-                            <td colspan="6" class="text-center text-muted py-4">
-
-                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-
-                                Aucun devis trouvé.
-
-                            </td>
-
-                        </tr>
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+        {{-- ================= PAGINATION ================= --}}
         <div class="mt-3">
             {{ $quotes->withQueryString()->links() }}
         </div>

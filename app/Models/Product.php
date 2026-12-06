@@ -8,6 +8,7 @@ use App\Models\Detail;
 use App\Models\Mouvement;
 use App\Models\Provider;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\Syncable;
 
 class Product extends Model
 {
@@ -19,7 +20,9 @@ class Product extends Model
         'provider_id',
         'image_path',
         'category_id',
-        'detail_id'
+        'detail_id',
+        'sync_id',
+        'synced_at'
     ];
 
     public function category(){

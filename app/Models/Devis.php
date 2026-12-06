@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Client;
 use App\Models\Devis_details;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\Syncable;
 
 class Devis extends Model
 {
@@ -14,7 +15,9 @@ class Devis extends Model
         'total_price',
         'note',
         'payment_method',
-        'quote_reference'
+        'quote_reference',
+        'sync_id',
+        'synced_at'
     ];
 
     public function devis_details(){

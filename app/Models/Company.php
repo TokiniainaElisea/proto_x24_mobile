@@ -2,6 +2,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\Syncable;
 
 class Company extends Model
 {
@@ -13,5 +14,7 @@ class Company extends Model
         'nif',
         'stat',
         'rcs',
+        'sync_id',
+        'synced_at'
     ];
 }
