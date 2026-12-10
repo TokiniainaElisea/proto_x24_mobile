@@ -13,7 +13,8 @@
         "nativephp/mobile": "^4.2",
         "nativephp/mobile-browser": "^1.0",
         "nativephp/mobile-camera": "^1.0",
-        "nativephp/mobile-share": "^1.0"
+        "nativephp/mobile-share": "^1.0",
+        "smronju/nativephp-document-picker": "^1.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

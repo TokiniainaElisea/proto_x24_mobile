@@ -38,6 +38,8 @@ class NativeServiceProvider extends ServiceProvider
             \Native\Mobile\Providers\CameraServiceProvider::class,
             \Native\Mobile\Providers\BrowserServiceProvider::class,
             \Native\Mobile\Providers\ShareServiceProvider::class,
+            \Smronju\NativephpDocumentPicker\DocumentPickerServiceProvider::class,
+        
         
         
         

@@ -13,6 +13,10 @@
 
     </div>
 
+    <div>
+        <a href="{{ route('sync.index') }}" class="btn btn-primary"> <i class="bi bi-arrow-repeat"> </i></a>
+    </div>
+
 </div>
 
 <div class="row g-4">

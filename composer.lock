@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e82021025794aa56895fc3a3523ca3cd",
+    "content-hash": "b85887698a8bc5d7fea61143ed8a0e54",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -4239,6 +4239,68 @@
                 }
             ],
             "time": "2025-08-19T18:57:03+00:00"
+        },
+        {
+            "name": "smronju/nativephp-document-picker",
+            "version": "1.1.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/smronju/nativephp-document-picker.git",
+                "reference": "2bc98cc8affc4c7920b81f5ce75cf7353df3b95a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/smronju/nativephp-document-picker/zipball/2bc98cc8affc4c7920b81f5ce75cf7353df3b95a",
+                "reference": "2bc98cc8affc4c7920b81f5ce75cf7353df3b95a",
+                "shasum": ""
+            },
+            "require": {
+                "nativephp/mobile": "^3.0|^4.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "pestphp/pest": "^3.0|^4.0|^5.0"
+            },
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Smronju\\NativephpDocumentPicker\\DocumentPickerServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Smronju\\NativephpDocumentPicker\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Mohammad Shoriful Islam Ronju",
+                    "email": "smronju@gmail.com"
+                }
+            ],
+            "description": "Presents the system document picker in a NativePHP Mobile app — to open a foreign file, and to save one back out to a location the user chooses.",
+            "homepage": "https://github.com/smronju/nativephp-document-picker",
+            "keywords": [
+                "document-picker",
+                "files",
+                "laravel",
+                "mobile",
+                "nativephp"
+            ],
+            "support": {
+                "issues": "https://github.com/smronju/nativephp-document-picker/issues",
+                "source": "https://github.com/smronju/nativephp-document-picker"
+            },
+            "time": "2026-08-18T07:29:51+00:00"
         },
         {
             "name": "spatie/laravel-package-tools",
