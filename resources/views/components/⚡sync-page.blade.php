@@ -1,37 +1,36 @@
 <?php
-use Native\Mobile\Facades\Share;
-use Livewire\Component;
+
 use App\Models\Category;
 use App\Models\Client;
 use App\Models\Company;
 use App\Models\Detail;
 use App\Models\Devis;
-use App\Models\Devis_details;
+use App\Models\DevisDetail;
 use App\Models\Expense;
 use App\Models\Mouvement;
 use App\Models\Numbering;
 use App\Models\Product;
 use App\Models\Provider;
-use App\Models\Sales;
+use App\Models\Sale;
 use App\Models\SaleDetail;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Native\Mobile\Attributes\On;
+use Livewire\Attributes\On;
+use Livewire\Component;
 use Native\Mobile\Facades\Dialog as MobileDialog;
+use Native\Mobile\Facades\Share;
 use Smronju\NativephpDocumentPicker\Events\DocumentPicked;
 use Smronju\NativephpDocumentPicker\Events\DocumentSaved;
 use Smronju\NativephpDocumentPicker\Facades\DocumentPicker;
-
-
-//use Throwable;
+use Throwable;
 
 new class extends Component {
-
-   public bool $onlyUnsynced = true;
+    public bool $onlyUnsynced = true;
     public bool $markAsSynced = false;
 
     /** @var array<string, array{inserted: int, updated: int, skipped: int}> */
@@ -46,11 +45,11 @@ new class extends Component {
         'companies',
         'users',
         'numberings',
-        'categories',
-        'details',
         'providers',
-        'clients',
+        'categories',
         'products',
+        'details',
+        'clients',
         'mouvements',
         'expenses',
         'devis',
@@ -60,35 +59,35 @@ new class extends Component {
     ];
 
     private const TABLE_MODELS = [
-        'companies'     => Company::class,
-        'users'         => User::class,
-        'numberings'    => Numbering::class,
-        'categories'    => Category::class,
-        'details'       => Detail::class,
-        'providers'     => Provider::class,
-        'clients'       => Client::class,
-        'products'      => Product::class,
-        'mouvements'    => Mouvement::class,
-        'expenses'      => Expense::class,
-        'devis'         => Devis::class,
-        'sales'         => Sale::class,
+        'companies' => Company::class,
+        'users' => User::class,
+        'numberings' => Numbering::class,
+        'categories' => Category::class,
+        'details' => Detail::class,
+        'providers' => Provider::class,
+        'clients' => Client::class,
+        'products' => Product::class,
+        'mouvements' => Mouvement::class,
+        'expenses' => Expense::class,
+        'devis' => Devis::class,
+        'sales' => Sale::class,
         'devis_details' => DevisDetail::class,
-        'sale_details'  => SaleDetail::class,
+        'sale_details' => SaleDetail::class,
     ];
 
     private const FK_MAPPINGS = [
-        'company_id'   => ['table' => 'companies',  'sync_key' => 'company_sync_id'],
-        'user_id'      => ['table' => 'users',      'sync_key' => 'user_sync_id'],
+        'company_id' => ['table' => 'companies', 'sync_key' => 'company_sync_id'],
+        'user_id' => ['table' => 'users', 'sync_key' => 'user_sync_id'],
         'numbering_id' => ['table' => 'numberings', 'sync_key' => 'numbering_sync_id'],
-        'category_id'  => ['table' => 'categories', 'sync_key' => 'category_sync_id'],
-        'detail_id'    => ['table' => 'details',    'sync_key' => 'detail_sync_id'],
-        'provider_id'  => ['table' => 'providers',  'sync_key' => 'provider_sync_id'],
-        'client_id'    => ['table' => 'clients',    'sync_key' => 'client_sync_id'],
-        'product_id'   => ['table' => 'products',   'sync_key' => 'product_sync_id'],
+        'category_id' => ['table' => 'categories', 'sync_key' => 'category_sync_id'],
+        'detail_id' => ['table' => 'details', 'sync_key' => 'detail_sync_id'],
+        'provider_id' => ['table' => 'providers', 'sync_key' => 'provider_sync_id'],
+        'client_id' => ['table' => 'clients', 'sync_key' => 'client_sync_id'],
+        'product_id' => ['table' => 'products', 'sync_key' => 'product_sync_id'],
         'mouvement_id' => ['table' => 'mouvements', 'sync_key' => 'mouvement_sync_id'],
-        'expense_id'   => ['table' => 'expenses',   'sync_key' => 'expense_sync_id'],
-        'devis_id'     => ['table' => 'devis',      'sync_key' => 'devis_sync_id'],
-        'sale_id'      => ['table' => 'sales',      'sync_key' => 'sale_sync_id'],
+        'expense_id' => ['table' => 'expenses', 'sync_key' => 'expense_sync_id'],
+        'devis_id' => ['table' => 'devis', 'sync_key' => 'devis_sync_id'],
+        'sale_id' => ['table' => 'sales', 'sync_key' => 'sale_sync_id'],
     ];
 
     public function exportData(): void
@@ -108,9 +107,7 @@ new class extends Component {
                 }
 
                 $modelClass = self::TABLE_MODELS[$table] ?? null;
-                $usesHasSyncId = $modelClass
-                    && class_exists($modelClass)
-                    && in_array('App\Models\Concerns\HasSyncId', class_uses_recursive($modelClass), true);
+                $usesHasSyncId = $modelClass && class_exists($modelClass) && in_array('App\Models\Concerns\HasSyncId', class_uses_recursive($modelClass), true);
 
                 if ($usesHasSyncId) {
                     /** @var Model $modelClass */
@@ -160,17 +157,17 @@ new class extends Component {
 
                 $exportedSummary[$table] = [
                     'inserted' => count($data[$table]),
-                    'updated'  => 0,
-                    'skipped'  => 0,
+                    'updated' => 0,
+                    'skipped' => 0,
                 ];
             }
 
             $payload = [
                 'meta' => [
-                    'format_version'  => 1,
-                    'exported_at'     => now()->toIso8601String(),
+                    'format_version' => 1,
+                    'exported_at' => now()->toIso8601String(),
                     'source_instance' => config('app.name', 'nativephp-mobile'),
-                    'checksum'        => hash('sha256', json_encode($data)),
+                    'checksum' => hash('sha256', json_encode($data)),
                 ],
                 'data' => $data,
             ];
@@ -178,10 +175,7 @@ new class extends Component {
             $fileName = 'sync-mobile-' . now()->format('Y-m-d-His') . '.json';
             $relativePath = 'sync/' . $fileName;
 
-            Storage::disk('local')->put(
-                $relativePath,
-                json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) ?: '{}'
-            );
+            Storage::disk('local')->put($relativePath, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) ?: '{}');
 
             if ($this->markAsSynced) {
                 foreach ($syncedModels as $model) {
@@ -218,7 +212,7 @@ new class extends Component {
         $fileName = basename($fullPath);
 
         try {
-            DocumentPicker::save($fullPath, $fileName, 'application/json'); //
+            DocumentPicker::save($fullPath, $fileName, 'application/json');
         } catch (Throwable $e) {
             report($e);
             $this->errorMessage = 'Erreur lors de l\'enregistrement : ' . $e->getMessage();
@@ -227,7 +221,8 @@ new class extends Component {
     }
 
     #[On(DocumentSaved::class)]
-    public function handleDocumentSaved(?string $name = null): void //
+    #[On('native:' . DocumentSaved::class)]
+    public function handleDocumentSaved(?string $name = null): void
     {
         if ($name === null) {
             $this->statusMessage = 'Enregistrement annulé.';
@@ -257,11 +252,7 @@ new class extends Component {
                 throw new \RuntimeException('La façade Native\\Mobile\\Facades\\Share n\'est pas disponible.');
             }
 
-            Share::file(
-                'Export de synchronisation',
-                "Fichier de synchronisation : {$fileName}",
-                $fullPath
-            );
+            Share::file('Export de synchronisation', "Fichier de synchronisation : {$fileName}", $fullPath);
 
             $this->statusMessage = "Partage ouvert pour {$fileName}.";
         } catch (Throwable $e) {
@@ -271,15 +262,12 @@ new class extends Component {
         }
     }
 
-    /**
-     * Ouvre le sélecteur de document système via smronju/nativephp-document-picker.
-     */
     public function pickImportFile(): void
     {
         $this->resetFeedback();
 
         try {
-            DocumentPicker::pick(['application/json', 'text/plain']); //
+            DocumentPicker::pick(['application/json', 'text/plain']);
         } catch (Throwable $e) {
             report($e);
             $this->errorMessage = 'Impossible d\'ouvrir le sélecteur de documents : ' . $e->getMessage();
@@ -287,27 +275,36 @@ new class extends Component {
         }
     }
 
-    /**
-     * Réceptionne le fichier choisi et exécute l'import immédiatement.
-     */
     #[On(DocumentPicked::class)]
-    public function handleDocumentPicked(?string $path = null, ?string $name = null): void //
+    #[On('native:' . DocumentPicked::class)]
+    public function handleDocumentPicked(mixed $path = null, mixed $name = null): void
     {
-        if ($path === null) {
-            $this->statusMessage = 'Sélection annulée ou fichier non copié.';
+        $this->resetFeedback();
+
+        // Certaines versions sérialisent le payload d'événement en tableau associatif
+        if (is_array($path)) {
+            $name = $path['name'] ?? $name;
+            $path = $path['path'] ?? null;
+        }
+
+        Log::debug('DocumentPicked reçu', ['path' => $path, 'name' => $name]);
+
+        if (empty($path) || !is_string($path)) {
+            $this->errorMessage = 'DocumentPicked déclenché sans chemin de fichier valide.';
+            $this->toast($this->errorMessage);
             return;
         }
 
-        $this->lastPickedFileName = $name ? basename($name) : basename($path);
+        $this->lastPickedFileName = is_string($name) && $name !== '' ? basename($name) : basename($path);
 
         try {
             if (!is_file($path) || !is_readable($path)) {
-                throw new \RuntimeException('Le fichier sélectionné est introuvable ou illisible.');
+                throw new \RuntimeException("Fichier introuvable ou illisible : {$path}");
             }
 
             $rawContent = file_get_contents($path);
             if ($rawContent === false) {
-                throw new \RuntimeException('Impossible de lire le fichier sélectionné.');
+                throw new \RuntimeException("Impossible de lire le fichier : {$path}");
             }
 
             $this->processJsonContent($rawContent);
@@ -362,9 +359,7 @@ new class extends Component {
                             $parentSyncId = $record[$mapping['sync_key']] ?? null;
 
                             if (!empty($parentSyncId)) {
-                                $localParentId = DB::table($mapping['table'])
-                                    ->where('sync_id', $parentSyncId)
-                                    ->value('id');
+                                $localParentId = DB::table($mapping['table'])->where('sync_id', $parentSyncId)->value('id');
 
                                 $record[$fkCol] = $localParentId;
                             }
@@ -383,22 +378,15 @@ new class extends Component {
                         $record['synced_at'] = $now;
                     }
 
-                    $existing = DB::table($table)
-                        ->where('sync_id', $record['sync_id'])
-                        ->first();
+                    $existing = DB::table($table)->where('sync_id', $record['sync_id'])->first();
 
                     if ($existing) {
-                        if (
-                            isset($record['updated_at'], $existing->updated_at) &&
-                            $existing->updated_at > $record['updated_at']
-                        ) {
+                        if (isset($record['updated_at'], $existing->updated_at) && $existing->updated_at > $record['updated_at']) {
                             $skipped++;
                             continue;
                         }
 
-                        DB::table($table)
-                            ->where('sync_id', $record['sync_id'])
-                            ->update($record);
+                        DB::table($table)->where('sync_id', $record['sync_id'])->update($record);
                         $updated++;
                     } else {
                         DB::table($table)->insert($record);
@@ -408,8 +396,8 @@ new class extends Component {
 
                 $importSummary[$table] = [
                     'inserted' => $inserted,
-                    'updated'  => $updated,
-                    'skipped'  => $skipped,
+                    'updated' => $updated,
+                    'skipped' => $skipped,
                 ];
             }
         });
@@ -427,9 +415,7 @@ new class extends Component {
     {
         foreach (self::FK_MAPPINGS as $fkCol => $mapping) {
             if (array_key_exists($fkCol, $item) && !empty($item[$fkCol])) {
-                $parentSyncId = DB::table($mapping['table'])
-                    ->where('id', $item[$fkCol])
-                    ->value('sync_id');
+                $parentSyncId = DB::table($mapping['table'])->where('id', $item[$fkCol])->value('sync_id');
 
                 if ($parentSyncId) {
                     $item[$mapping['sync_key']] = $parentSyncId;
@@ -483,23 +469,15 @@ new class extends Component {
 
             {{-- Export, Sauvegarde & Partage --}}
             <div class="d-grid gap-2 mb-4">
-                <button
-                    type="button"
-                    class="btn btn-primary btn-lg"
-                    wire:click="exportData"
-                    wire:loading.attr="disabled"
-                >
+                <button type="button" class="btn btn-primary btn-lg" wire:click="exportData"
+                    wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="exportData">Générer le fichier d'export</span>
                     <span wire:loading wire:target="exportData">Génération en cours...</span>
                 </button>
 
                 @if ($lastExportRelativePath)
-                    <button
-                        type="button"
-                        class="btn btn-outline-primary"
-                        wire:click="shareLastExport"
-                        wire:loading.attr="disabled"
-                    >
+                    <button type="button" class="btn btn-outline-primary" wire:click="shareLastExport"
+                        wire:loading.attr="disabled">
                         <span wire:loading.remove wire:target="shareLastExport">
                             Partager ({{ basename($lastExportRelativePath) }})
                         </span>
@@ -508,12 +486,8 @@ new class extends Component {
                         </span>
                     </button>
 
-                    <button
-                        type="button"
-                        class="btn btn-outline-secondary"
-                        wire:click="saveLastExportToDevice"
-                        wire:loading.attr="disabled"
-                    >
+                    <button type="button" class="btn btn-outline-secondary" wire:click="saveLastExportToDevice"
+                        wire:loading.attr="disabled">
                         Enregistrer ailleurs sur l'appareil
                     </button>
                 @endif
@@ -532,12 +506,8 @@ new class extends Component {
                 @endif
 
                 <div class="d-grid">
-                    <button
-                        type="button"
-                        class="btn btn-success btn-lg"
-                        wire:click="pickImportFile"
-                        wire:loading.attr="disabled"
-                    >
+                    <button type="button" class="btn btn-success btn-lg" wire:click="pickImportFile"
+                        wire:loading.attr="disabled">
                         <span wire:loading.remove wire:target="pickImportFile">Choisir et importer un fichier</span>
                         <span wire:loading wire:target="pickImportFile">Ouverture du sélecteur...</span>
                     </button>
