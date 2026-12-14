@@ -28,7 +28,7 @@ use Native\Mobile\Facades\Share;
 use Smronju\NativephpDocumentPicker\Events\DocumentPicked;
 use Smronju\NativephpDocumentPicker\Events\DocumentSaved;
 use Smronju\NativephpDocumentPicker\Facades\DocumentPicker;
-//use Throwable;
+use Throwable;
 
 new class extends Component {
     public bool $onlyUnsynced = true;
