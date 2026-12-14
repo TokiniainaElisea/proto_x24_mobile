@@ -5,6 +5,7 @@ use App\Models\SaleDetail;
 use App\Models\Sales;
 use App\Models\Category;
 use Carbon\Carbon;
+use Native\Mobile\Attributes\OnNative;
 
 class DashboardController extends Controller
 {

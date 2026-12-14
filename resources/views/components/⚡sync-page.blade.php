@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Detail;
 use App\Models\Devis;
 use App\Models\DevisDetail;
+use Native\Mobile\Attributes\OnNative;
 use App\Models\Expense;
 use App\Models\Mouvement;
 use App\Models\Numbering;
@@ -27,7 +28,7 @@ use Native\Mobile\Facades\Share;
 use Smronju\NativephpDocumentPicker\Events\DocumentPicked;
 use Smronju\NativephpDocumentPicker\Events\DocumentSaved;
 use Smronju\NativephpDocumentPicker\Facades\DocumentPicker;
-use Throwable;
+//use Throwable;
 
 new class extends Component {
     public bool $onlyUnsynced = true;
@@ -41,22 +42,7 @@ new class extends Component {
     public ?string $statusMessage = null;
     public ?string $errorMessage = null;
 
-    private const TABLES_ORDER = [
-        'companies',
-        'users',
-        'numberings',
-        'providers',
-        'categories',
-        'products',
-        'details',
-        'clients',
-        'mouvements',
-        'expenses',
-        'devis',
-        'sales',
-        'devis_details',
-        'sale_details',
-    ];
+    private const TABLES_ORDER = ['companies', 'users', 'numberings', 'providers', 'categories', 'products', 'details', 'clients', 'mouvements', 'expenses', 'devis', 'sales', 'devis_details', 'sale_details'];
 
     private const TABLE_MODELS = [
         'companies' => Company::class,
@@ -275,23 +261,16 @@ new class extends Component {
         }
     }
 
-    #[On(DocumentPicked::class)]
-    #[On('native:' . DocumentPicked::class)]
-    public function handleDocumentPicked(mixed $path = null, mixed $name = null): void
+    #[OnNative(DocumentPicked::class)]
+    public function handleDocumentPicked(?string $path = null, ?string $name = null): void
     {
         $this->resetFeedback();
 
-        // Certaines versions sérialisent le payload d'événement en tableau associatif
-        if (is_array($path)) {
-            $name = $path['name'] ?? $name;
-            $path = $path['path'] ?? null;
-        }
-
         Log::debug('DocumentPicked reçu', ['path' => $path, 'name' => $name]);
 
-        if (empty($path) || !is_string($path)) {
-            $this->errorMessage = 'DocumentPicked déclenché sans chemin de fichier valide.';
-            $this->toast($this->errorMessage);
+        if ($path === null) {
+            $this->statusMessage = 'Sélection annulée ou échec de la copie du fichier.';
+            $this->toast($this->statusMessage);
             return;
         }
 
@@ -307,6 +286,7 @@ new class extends Component {
                 throw new \RuntimeException("Impossible de lire le fichier : {$path}");
             }
 
+            // Important : le fichier est temporaire → le lire tout de suite
             $this->processJsonContent($rawContent);
         } catch (Throwable $e) {
             report($e);
