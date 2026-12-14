@@ -6,7 +6,6 @@ use App\Models\Company;
 use App\Models\Detail;
 use App\Models\Devis;
 use App\Models\DevisDetail;
-use Native\Mobile\Attributes\OnNative;
 use App\Models\Expense;
 use App\Models\Mouvement;
 use App\Models\Numbering;
@@ -17,22 +16,27 @@ use App\Models\SaleDetail;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 use Native\Mobile\Facades\Dialog as MobileDialog;
 use Native\Mobile\Facades\Share;
-use Smronju\NativephpDocumentPicker\Events\DocumentPicked;
 use Smronju\NativephpDocumentPicker\Events\DocumentSaved;
 use Smronju\NativephpDocumentPicker\Facades\DocumentPicker;
-use Throwable;
+//use Throwable;
 
 new class extends Component {
+    use WithFileUploads;
+
     public bool $onlyUnsynced = true;
     public bool $markAsSynced = false;
+
+    /** @var TemporaryUploadedFile|null */
+    public $importFile = null;
 
     /** @var array<string, array{inserted: int, updated: int, skipped: int}> */
     public array $summary = [];
@@ -248,46 +252,38 @@ new class extends Component {
         }
     }
 
-    public function pickImportFile(): void
+    public function updatedImportFile(): void
     {
-        $this->resetFeedback();
-
-        try {
-            DocumentPicker::pick(['application/json', 'text/plain']);
-        } catch (Throwable $e) {
-            report($e);
-            $this->errorMessage = 'Impossible d\'ouvrir le sélecteur de documents : ' . $e->getMessage();
-            $this->toast($this->errorMessage);
+        if ($this->importFile) {
+            $this->importUploadedFile();
         }
     }
 
-    #[OnNative(DocumentPicked::class)]
-    public function handleDocumentPicked(?string $path = null, ?string $name = null): void
+    public function importUploadedFile(): void
     {
         $this->resetFeedback();
 
-        Log::debug('DocumentPicked reçu', ['path' => $path, 'name' => $name]);
-
-        if ($path === null) {
-            $this->statusMessage = 'Sélection annulée ou échec de la copie du fichier.';
-            $this->toast($this->statusMessage);
+        if (!$this->importFile instanceof TemporaryUploadedFile) {
+            $this->errorMessage = 'Veuillez sélectionner un fichier JSON.';
+            $this->toast($this->errorMessage);
             return;
         }
 
-        $this->lastPickedFileName = is_string($name) && $name !== '' ? basename($name) : basename($path);
+        $this->lastPickedFileName = $this->importFile->getClientOriginalName() ?: basename($this->importFile->getRealPath() ?: 'import.json');
 
         try {
-            if (!is_file($path) || !is_readable($path)) {
-                throw new \RuntimeException("Fichier introuvable ou illisible : {$path}");
+            $realPath = $this->importFile->getRealPath();
+            if (!$realPath || !is_readable($realPath)) {
+                throw new \RuntimeException('Fichier téléversé introuvable ou illisible.');
             }
 
-            $rawContent = file_get_contents($path);
+            $rawContent = file_get_contents($realPath);
             if ($rawContent === false) {
-                throw new \RuntimeException("Impossible de lire le fichier : {$path}");
+                throw new \RuntimeException('Impossible de lire le contenu du fichier téléversé.');
             }
 
-            // Important : le fichier est temporaire → le lire tout de suite
             $this->processJsonContent($rawContent);
+            $this->importFile = null;
         } catch (Throwable $e) {
             report($e);
             $this->errorMessage = 'Erreur lors de l\'import : ' . $e->getMessage();
@@ -475,21 +471,32 @@ new class extends Component {
 
             <hr class="my-4">
 
-            {{-- Import via DocumentPicker --}}
+            {{-- Import via input file --}}
             <div class="mb-4">
-                <label class="form-label fw-medium d-block">Importer un fichier JSON</label>
+                <label for="syncImportFile" class="form-label fw-medium">Importer un fichier JSON</label>
+                <input
+                    type="file"
+                    id="syncImportFile"
+                    class="form-control mb-2"
+                    accept=".json,application/json,text/plain"
+                    wire:model="importFile"
+                >
+
+                <div wire:loading wire:target="importFile" class="small text-muted mb-2">
+                    Chargement du fichier...
+                </div>
 
                 @if ($lastPickedFileName)
                     <div class="small text-muted mb-2">
-                        Dernier fichier choisi : <strong>{{ $lastPickedFileName }}</strong>
+                        Dernier fichier importé : <strong>{{ $lastPickedFileName }}</strong>
                     </div>
                 @endif
 
                 <div class="d-grid">
-                    <button type="button" class="btn btn-success btn-lg" wire:click="pickImportFile"
-                        wire:loading.attr="disabled">
-                        <span wire:loading.remove wire:target="pickImportFile">Choisir et importer un fichier</span>
-                        <span wire:loading wire:target="pickImportFile">Ouverture du sélecteur...</span>
+                    <button type="button" class="btn btn-success btn-lg" wire:click="importUploadedFile"
+                        wire:loading.attr="disabled" wire:target="importUploadedFile,importFile">
+                        <span wire:loading.remove wire:target="importUploadedFile">Importer le fichier</span>
+                        <span wire:loading wire:target="importUploadedFile">Import en cours...</span>
                     </button>
                 </div>
             </div>
