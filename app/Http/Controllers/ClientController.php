@@ -38,7 +38,7 @@ class ClientController extends Controller
     //store new client
     public function store(ClientRequest $request){
         $client = Client::create($request->validated());
-        $clientPrefix = Numbering::first() ?? 'CLI';
+        $clientPrefix = Numbering::first() ?? 'CLI-MOB';
         //Génération du numéro client
         if(is_string($clientPrefix))
         {

@@ -5,13 +5,13 @@ use App\Models\Client;
 use App\Models\Company;
 use App\Models\Detail;
 use App\Models\Devis;
-use App\Models\DevisDetail;
+use App\Models\Devis_details;
 use App\Models\Expense;
 use App\Models\Mouvement;
 use App\Models\Numbering;
 use App\Models\Product;
 use App\Models\Provider;
-use App\Models\Sale;
+use App\Models\Sales;
 use App\Models\SaleDetail;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -21,8 +21,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Livewire\WithFileUploads;
 use Native\Mobile\Facades\Dialog as MobileDialog;
 use Native\Mobile\Facades\Share;
 use Smronju\NativephpDocumentPicker\Events\DocumentSaved;
@@ -30,28 +28,22 @@ use Smronju\NativephpDocumentPicker\Facades\DocumentPicker;
 //use Throwable;
 
 new class extends Component {
-    use WithFileUploads;
-
     public bool $onlyUnsynced = true;
     public bool $markAsSynced = false;
 
-    /** @var TemporaryUploadedFile|null */
-    public $importFile = null;
+    public string $jsonInput = '';
 
     /** @var array<string, array{inserted: int, updated: int, skipped: int}> */
     public array $summary = [];
 
     public ?string $lastExportRelativePath = null;
-    public ?string $lastPickedFileName = null;
     public ?string $statusMessage = null;
     public ?string $errorMessage = null;
 
-    private const TABLES_ORDER = ['companies', 'users', 'numberings', 'providers', 'categories', 'products', 'details', 'clients', 'mouvements', 'expenses', 'devis', 'sales', 'devis_details', 'sale_details'];
-
+    private const TABLES_ORDER = ['companies', 'users', 'clients', 'providers', 'categories', 'details', 'products', 'mouvements', 'expenses', 'devis', 'sales', 'devis_details', 'sale_details'];
     private const TABLE_MODELS = [
         'companies' => Company::class,
         'users' => User::class,
-        'numberings' => Numbering::class,
         'categories' => Category::class,
         'details' => Detail::class,
         'providers' => Provider::class,
@@ -60,15 +52,14 @@ new class extends Component {
         'mouvements' => Mouvement::class,
         'expenses' => Expense::class,
         'devis' => Devis::class,
-        'sales' => Sale::class,
-        'devis_details' => DevisDetail::class,
+        'sales' => Sales::class,
+        'devis_details' => Devis_details::class,
         'sale_details' => SaleDetail::class,
     ];
 
     private const FK_MAPPINGS = [
         'company_id' => ['table' => 'companies', 'sync_key' => 'company_sync_id'],
         'user_id' => ['table' => 'users', 'sync_key' => 'user_sync_id'],
-        'numbering_id' => ['table' => 'numberings', 'sync_key' => 'numbering_sync_id'],
         'category_id' => ['table' => 'categories', 'sync_key' => 'category_sync_id'],
         'detail_id' => ['table' => 'details', 'sync_key' => 'detail_sync_id'],
         'provider_id' => ['table' => 'providers', 'sync_key' => 'provider_sync_id'],
@@ -252,38 +243,21 @@ new class extends Component {
         }
     }
 
-    public function updatedImportFile(): void
-    {
-        if ($this->importFile) {
-            $this->importUploadedFile();
-        }
-    }
-
-    public function importUploadedFile(): void
+    public function importJsonTextarea(): void
     {
         $this->resetFeedback();
 
-        if (!$this->importFile instanceof TemporaryUploadedFile) {
-            $this->errorMessage = 'Veuillez sélectionner un fichier JSON.';
+        $rawContent = trim($this->jsonInput);
+
+        if ($rawContent === '') {
+            $this->errorMessage = 'Veuillez coller le contenu JSON avant de lancer l\'import.';
             $this->toast($this->errorMessage);
             return;
         }
 
-        $this->lastPickedFileName = $this->importFile->getClientOriginalName() ?: basename($this->importFile->getRealPath() ?: 'import.json');
-
         try {
-            $realPath = $this->importFile->getRealPath();
-            if (!$realPath || !is_readable($realPath)) {
-                throw new \RuntimeException('Fichier téléversé introuvable ou illisible.');
-            }
-
-            $rawContent = file_get_contents($realPath);
-            if ($rawContent === false) {
-                throw new \RuntimeException('Impossible de lire le contenu du fichier téléversé.');
-            }
-
             $this->processJsonContent($rawContent);
-            $this->importFile = null;
+            $this->jsonInput = '';
         } catch (Throwable $e) {
             report($e);
             $this->errorMessage = 'Erreur lors de l\'import : ' . $e->getMessage();
@@ -291,20 +265,30 @@ new class extends Component {
         }
     }
 
+    public function clearJsonTextarea(): void
+    {
+        $this->jsonInput = '';
+        $this->resetFeedback();
+    }
+
     private function processJsonContent(string $rawContent): void
     {
         $payload = json_decode($rawContent, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new \RuntimeException('JSON invalide : ' . json_last_error_msg());
+        }
 
         if (!is_array($payload) || !isset($payload['data']) || !is_array($payload['data'])) {
             throw new \RuntimeException('Format de fichier de synchronisation invalide.');
         }
 
-        if (!empty($payload['meta']['checksum'])) {
+       /* if (!empty($payload['meta']['checksum'])) {
             $expectedChecksum = hash('sha256', json_encode($payload['data']));
             if (!hash_equals($payload['meta']['checksum'], $expectedChecksum)) {
-                throw new \RuntimeException('Le fichier est corrompu ou a été modifié (checksum invalide).');
+                throw new \RuntimeException('Le contenu a été modifié ou est incomplet (checksum invalide).');
             }
-        }
+        } */
 
         $importSummary = [];
         $now = now();
@@ -471,33 +455,27 @@ new class extends Component {
 
             <hr class="my-4">
 
-            {{-- Import via input file --}}
+            {{-- Import par collage JSON dans un textarea --}}
             <div class="mb-4">
-                <label for="syncImportFile" class="form-label fw-medium">Importer un fichier JSON</label>
-                <input
-                    type="file"
-                    id="syncImportFile"
-                    class="form-control mb-2"
-                    accept=".json,application/json,text/plain"
-                    wire:model="importFile"
-                >
+                <label for="syncJsonTextarea" class="form-label fw-medium">
+                    Coller le contenu JSON à importer
+                </label>
 
-                <div wire:loading wire:target="importFile" class="small text-muted mb-2">
-                    Chargement du fichier...
-                </div>
+                <textarea id="syncJsonTextarea" rows="7" class="form-control font-monospace small mb-2"
+                    placeholder='{"meta": {...}, "data": {...}}' wire:model="jsonInput"></textarea>
 
-                @if ($lastPickedFileName)
-                    <div class="small text-muted mb-2">
-                        Dernier fichier importé : <strong>{{ $lastPickedFileName }}</strong>
-                    </div>
-                @endif
-
-                <div class="d-grid">
-                    <button type="button" class="btn btn-success btn-lg" wire:click="importUploadedFile"
-                        wire:loading.attr="disabled" wire:target="importUploadedFile,importFile">
-                        <span wire:loading.remove wire:target="importUploadedFile">Importer le fichier</span>
-                        <span wire:loading wire:target="importUploadedFile">Import en cours...</span>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-success btn-lg" wire:click="importJsonTextarea"
+                        wire:loading.attr="disabled" wire:target="importJsonTextarea">
+                        <span wire:loading.remove wire:target="importJsonTextarea">Importer le JSON collé</span>
+                        <span wire:loading wire:target="importJsonTextarea">Import en cours...</span>
                     </button>
+
+                    @if ($jsonInput !== '')
+                        <button type="button" class="btn btn-outline-secondary btn-sm" wire:click="clearJsonTextarea">
+                            Effacer le champ
+                        </button>
+                    @endif
                 </div>
             </div>
 

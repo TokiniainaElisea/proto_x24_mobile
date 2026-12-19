@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DevisFilterRequest;
 use App\Models\Company;
 use App\Models\Devis;
+use App\Models\Mouvement;
 use App\Models\Numbering;
 use App\Models\SaleDetail;
 use App\Models\Sales;
-use App\Models\Mouvement;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class DevisController extends Controller
 {
@@ -105,6 +107,49 @@ class DevisController extends Controller
         ]);
     }
 
+    public function savePdf(Request $request)
+    {
+        try {
+            $request->validate([
+                'pdf_base64'     => 'required|string',
+                'sale_reference' => 'required|string|max:100',
+            ]);
+
+            $filename = 'facture-' . $request->quote_reference . '-' . now()->format('YmdHis') . '.pdf';
+
+            // Décoder le base64
+            $pdfContent = base64_decode($request->pdf_base64);
+
+            if ($pdfContent === false) {
+                throw new \Exception('Base64 invalide');
+            }
+
+            // Sauvegarder
+            if (! Storage::exists('temp')) {
+                Storage::makeDirectory('temp');
+            }
+
+            $path = 'temp/' . $filename;
+            Storage::put($path, $pdfContent);
+
+            $absolutePath = Storage::path($path);
+
+            return response()->json([
+                'success'  => true,
+                'path'     => $absolutePath,
+                'filename' => $filename,
+            ]);
+
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+            ], 500);
+        }
+    }
+
     //validation d'un devis
     public function validate_devis(Devis $quote)
     {
@@ -118,7 +163,7 @@ class DevisController extends Controller
                 'note'           => $this->quote->note . ' ' . $this->quote->quote_reference,
                 'payment_method' => $quote->payment_method ?? 'Cash',
             ]);
-            $salePrefix = Numbering::first() ?? 'CMD';
+            $salePrefix = Numbering::first() ?? 'DEVIS-MOB';
             if (is_string($salePrefix)) {
                 $order->update([
                     'sale_reference' => $salePrefix . $order->id,

@@ -171,6 +171,9 @@ Route::prefix('/devis')->controller(DevisController::class)->group(function(){
 
     //cancel devis
     Route::put('/cancel_devis/{quote}', 'cancel_devis')->name('cancel_devis');
+
+    //save invoice to pdf
+    Route::post('/devis/savepdf', 'savePdf')->name('savePdf');
 });
 
 //expense route

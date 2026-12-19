@@ -119,7 +119,7 @@ new class extends Component {
                 'note' => $this->note,
                 'payment_method' => $this->payment_method ?? 'Cash',
             ]);
-            $devisPrefix = Numbering::first() ?? 'Devis';
+            $devisPrefix = Numbering::first() ?? 'DEVIS-MOB';
             if (is_string($devisPrefix)) {
                 $order->update([
                     'quote_reference' => $devisPrefix . $order->id,

@@ -123,7 +123,7 @@ new class extends Component {
                 'note' => $this->note,
                 'payment_method' => $this->payment_method ?? 'Cash',
             ]);
-            $salePrefix = Numbering::first() ?? 'CMD';
+            $salePrefix = Numbering::first() ?? 'CMD-MOB';
             if (is_string($salePrefix)) {
                 $order->update([
                     'sale_reference' => $salePrefix . $order->id,
