@@ -41,7 +41,7 @@
 
                 <td style="width: 42%;">
                     <div class="invoice-title">
-                        quote
+                        devis
                     </div>
 
                     <div class="invoice-meta">
@@ -64,7 +64,7 @@
         <!-- CLIENT -->
         <div class="client-box">
             <div class="client-label">
-                quote au nom de
+                devis au nom de
             </div>
 
             <div class="client-name">
@@ -110,7 +110,7 @@
             </thead>
 
             <tbody>
-                <tr v-for="detail in quote.quote_detail" :key="detail.id">
+                <tr v-for="detail in quote.devis_details" :key="detail.id">
                     <td>
                         <div class="fw-bold">
                             {{ detail.product.name_product }}
@@ -223,10 +223,11 @@ const invoiceRef = ref(null);
 const isGenerating = ref(false);
 
 const subtotal = computed(() => {
-    return props.quote.quotedetail.reduce((total, detail) => {
+    return props.quote.devis_details.reduce((total, detail) => {
         return total + Number(detail.total_line);
     }, 0);
 });
+
 
 const formatPrice = (value) => {
     return Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 0 });

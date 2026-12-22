@@ -100,6 +100,7 @@ class DevisController extends Controller
     {
 
         $company = Company::first();
+        $quote->load(['devis_details.product', 'client']);
 
         return view('devis.devis_pdf', [
             'quote'   => $quote,

@@ -2,7 +2,7 @@
 @section('content')
     <div class="container">
         <div id="app">
-            <invoice :sale='@json($sale)' :company='@json($company)'> </invoice>
+            <Invoice :sale='@json($sale)' :company='@json($company)'> </Invoice>
         </div>
     </div>
 @endsection
